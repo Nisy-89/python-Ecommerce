@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h1>ADD CATEGORY</h1>
+<form method="POST">{% csrf_token %}
+    <label>CategoryName:</label>
+    <input type="text" name="categoryName"><br><br>
+    <button type="submit">ADD</button>
+</form>
+{% if message %}
+    <p style="color: green; margin-top: 10px;">{{ message }}</p>
+{% endif %}
+
+</body>
+</html>

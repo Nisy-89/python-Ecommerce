@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+<!--    {% load static %}-->
+</head>
+<body>
+
+{% include 'navbar.html' %}
+
+<div class="container my-4">
+
+    {% if query %}
+<!--    SEARCH RESULTS-->
+<h2 class="fw-bold">Search Results for "{{query}}"</h2>
+    <div class="row g-4">
+{% for product in search_products %}
+
+         <div class="col-md-3">
+            <div class="card h-100 shadow-sm">
+
+                {% if product.productimage.all %}
+                <img src="{{ product.productimage.all.0.productImages.url }}"
+                     class="card-img-top"
+                     style="height:200px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.productName }}</h5>
+                    <p class="card-text text-muted small">
+                        {{ product.sdescription|truncatechars:80 }}
+                    </p>
+
+                    <p class="mb-1">
+                       <span class="text-muted text-decoration-line-through">
+                           ₹{{ product.price }}
+                       </span>
+                       <span class="fw-bold ms-2 text-dark">
+                           ₹{{ product.discounted_price }}
+                       </span>
+                        <span class="badge bg-success">
+                         {{ product.discount }}% OFF
+                       </span>
+                   </p>
+                </div>
+
+                <div class="card-footer bg-white border-0">
+                    <a href="#" class="btn btn-primary btn-sm w-100">
+                        View Details
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No featured products</p>
+        {% endfor %}
+    </div>
+{% else %}
+
+
+
+
+
+
+<!--    NORMAL PAGE-->
+
+    <!-- Featured Products -->
+    <h2 class="fw-bold">Featured Products</h2>
+    <hr>
+
+    <div class="row g-4">
+        {% for product in featured_products %}
+        <div class="col-md-3">
+            <div class="card h-100 shadow-sm">
+
+                {% if product.productimage.all %}
+                <img src="{{ product.productimage.all.0.productImages.url }}"
+                     class="card-img-top"
+                     style="height:200px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.productName }}</h5>
+                    <p class="card-text text-muted small">
+                        {{ product.sdescription|truncatechars:80 }}
+                    </p>
+
+                    <p class="mb-1">
+                       <span class="text-muted text-decoration-line-through">
+                           ₹{{ product.price }}
+                       </span>
+                       <span class="fw-bold ms-2 text-dark">
+                           ₹{{ product.discounted_price }}
+                       </span>
+                        <span class="badge bg-success">
+                         {{ product.discount }}% OFF
+                       </span>
+                   </p>
+                </div>
+
+                <div class="card-footer bg-white border-0">
+                    <a href="#" class="btn btn-primary btn-sm w-100">
+                        View Details
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No featured products</p>
+        {% endfor %}
+    </div>
+
+    <!-- New Arrivals -->
+    <h2 class="fw-bold mt-5">New Arrivals</h2>
+    <hr>
+
+    <div class="row g-4">
+        {% for product in new_products %}
+        <div class="col-md-3">
+            <div class="card h-100 shadow-sm">
+
+                {% if product.productimage.all %}
+                <img src="{{ product.productimage.all.0.productImages.url }}"
+                     class="card-img-top"
+                     style="height:200px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.productName }}</h5>
+                    <p class="card-text text-muted small">
+                        {{ product.sdescription|truncatechars:80 }}
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>₹{{ product.price }}</strong>
+                        <span class="badge bg-success">
+                            {{ product.discount }}% off
+                        </span>
+                    </p>
+                </div>
+
+                <div class="card-footer bg-white border-0 d-flex gap-2">
+
+                 <!-- Wishlist -->
+    <button class="btn btn-outline-danger btn-sm w-50 wishlist-btn"
+            data-product-id="{{ product.id }}">
+        <i class="bi bi-heart"></i>
+    </button>
+
+                    <button class="btn btn-outline-primary btn-sm w-50 cart-btn"
+            data-product-id="{{ product.id }}">
+        <i class="bi bi-cart"></i>
+    </button>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p>No new products</p>
+        {% endfor %}
+    </div>
+{% endif %}
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Wishlist
+    document.querySelectorAll(".wishlist-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            fetch("{% url 'add_to_wishlist' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: `product_id=${this.dataset.productId}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+            });
+        });
+    });
+
+    // Cart
+    document.querySelectorAll(".cart-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            fetch("{% url 'add_to_cart' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: `product_id=${this.dataset.productId}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+
+                // update cart badge
+                document.getElementById("cart-count").innerText = data.cart_count;
+            });
+        });
+    });
+
+});
+</script>
+
+
+</body>
+</html>

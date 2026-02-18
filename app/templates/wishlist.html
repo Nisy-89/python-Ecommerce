@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% include 'navbar.html' %}
+
+<div class="container my-5">
+  <h3 class="fw-bold mb-4">My Wishlist ❤️</h3>
+
+  <div class="row g-4">
+    {% for item in wishlist_items %}
+    <div class="col-md-3">
+      <div class="card h-100 shadow-sm">
+
+        {% if item.products.productimage.all %}
+        <img src="{{ item.products.productimage.all.0.productImages.url }}"
+             class="card-img-top"
+             style="height:200px; object-fit:cover;">
+        {% endif %}
+
+        <div class="card-body">
+          <h6 class="card-title">{{ item.products.productName }}</h6>
+          <p class="fw-bold text-success">
+            ₹{{ item.products.price|floatformat:2 }}
+          </p>
+        </div>
+
+        <div class="card-footer bg-white border-0 d-flex gap-2">
+          <form method="POST"
+      action="{% url 'wishlist_add_to_cart' item.products.id %}"
+      class="w-50">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+    Add to Cart
+  </button>
+</form>
+
+<form method="POST"
+      action="{% url 'wishlist_remove' item.id %}"
+      class="w-50"
+      onsubmit="return confirm('Remove this item from wishlist?')">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+    Remove
+  </button>
+</form>
+
+        </div>
+
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Your wishlist is empty ❤️</p>
+    {% endfor %}
+  </div>
+</div>
+
+
+</body>
+</html>

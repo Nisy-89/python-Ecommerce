@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+        .center-table {
+            width: 60%;          /* reduce width (adjust as needed) */
+            margin: 20px auto;   /* center horizontally */
+        }
+    </style>
+</head>
+<body>
+<div class="container text-center">
+<h1 class="my-4">Brand List</h1>
+<a href="{% url 'add_brand' %}" class="btn btn-primary mb-3">ADD BRAND</a>
+<table  class="table table-dark table-striped center-table">
+    <thead>
+    <tr>
+       <th>ID</th>
+        <th>Brand Name</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for brand in brands %}
+    <tr>
+       <td>{{brand.id}}</td>
+        <td>{{brand.brandName}}</td>
+        <td><a href="{% url 'deleteBrand' brand.id%}">DELETE</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% include 'navbar.html' %}
+
+<div class="container my-5">
+  <h2 class="mb-4 text-center">My Orders</h2>
+
+  <div class="row g-4">
+    {% for order in orders %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+
+          <h5 class="card-title">
+            Order #{{ order.id }}
+            <span class="badge bg-info float-end">
+              {{ order.status|upper }}
+            </span>
+          </h5>
+
+          <p class="text-muted mb-1">
+            Placed on: {{ order.placed_on|date:"d M Y, h:i A" }}
+          </p>
+
+          <hr>
+
+          <h6>Items</h6>
+          {% for item in order.orderitem.all %}
+            <p class="mb-1">
+              {{ item.product.productName }} × {{ item.quantity }}
+            </p>
+          {% endfor %}
+
+          <hr>
+
+          <div class="d-flex justify-content-between">
+            <strong>Total</strong>
+            <strong>₹{{ order.total_price|floatformat:2 }}</strong>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted">
+      No orders placed yet 🛒
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+</body>
+</html>
